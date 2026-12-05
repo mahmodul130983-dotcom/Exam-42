@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DU B Unit 42th Model Test</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #040611;
+      --surface-glass: rgba(15, 21, 42, 0.72);
+      --surface-elevated: rgba(24, 33, 64, 0.85);
+      --border-glow: rgba(99, 102, 241, 0.28);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --cyan: #06b6d4;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.16);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* High-Graphics Animated Background */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: 
+        radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.16) 0%, transparent 50%);
+      animation: auroraPulse 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraPulse {
+      0% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+      100% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+    }
+
+    /* Main Container */
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-panel {
+      background: var(--surface-glass);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--primary), var(--purple), var(--pink), var(--cyan));
+      background-size: 300% 100%;
+      animation: gradientFlow 6s linear infinite;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    /* ==================== 1. WELCOME SCREEN ==================== */
+    .welcome-card {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 48px 36px;
+      text-align: center;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(6, 182, 212, 0.18));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #a5b4fc;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.25);
+    }
+
+    .hero-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #ffffff 10%, #c7d2fe 55%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 16px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .exam-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .spec-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 10px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .spec-box:hover {
+      transform: translateY(-3px);
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .spec-box i {
+      font-size: 20px;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--cyan), var(--primary-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .spec-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .spec-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .input-group {
+      position: relative;
+      max-width: 480px;
+      margin: 0 auto 22px auto;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cyan);
+      font-size: 18px;
+    }
+
+    .modern-input {
+      width: 100%;
+      padding: 18px 20px 18px 54px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-subtle);
+      background: rgba(4, 6, 17, 0.65);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .modern-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.15);
+      background: rgba(4, 6, 17, 0.9);
+    }
+
+    .btn-primary-gradient {
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 28px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 50%, var(--cyan) 100%);
+      background-size: 200% auto;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 12px 30px -6px rgba(99, 102, 241, 0.5);
+      transition: all 0.35s ease;
+    }
+
+    .btn-primary-gradient:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 38px -6px rgba(6, 182, 212, 0.55);
+    }
+
+    /* ==================== 2. EXAM HALL WORKSPACE ==================== */
+    .exam-workspace {
+      display: none;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .exam-main-card {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .timer-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #67e8f9;
+      font-weight: 800;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-badge.warning {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: var(--danger);
+      color: #fda4af;
+      animation: pulseAlert 1s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .subject-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab {
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sub-tab.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: var(--primary-light);
+      color: #fff;
+    }
+
+    .q-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .q-number-tag {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .flag-btn {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .flag-btn.flagged {
+      background: var(--warning);
+      color: #000;
+      font-weight: 700;
+    }
+
+    .question-text {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: #ffffff;
+      margin-bottom: 24px;
+      min-height: 62px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-card {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .opt-card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .opt-card:hover:not(:disabled) {
+      background: rgba(99, 102, 241, 0.1);
+      border-color: rgba(129, 140, 248, 0.5);
+      transform: translateX(5px);
+    }
+
+    .opt-card:disabled {
+      cursor: not-allowed;
+    }
+
+    .opt-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    /* Instant Right / Wrong Highlight Styles */
+    .opt-card.correct-ans {
+      background: var(--success-bg) !important;
+      border-color: var(--success) !important;
+      color: #6ee7b7 !important;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
+    }
+
+    .opt-card.correct-ans .opt-letter {
+      background: var(--success) !important;
+      color: #040611 !important;
+    }
+
+    .opt-card.wrong-ans {
+      background: var(--danger-bg) !important;
+      border-color: var(--danger) !important;
+      color: #fda4af !important;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.22);
+    }
+
+    .opt-card.wrong-ans .opt-letter {
+      background: var(--danger) !important;
+      color: #ffffff !important;
+    }
+
+    .opt-card.dimmed-opt {
+      opacity: 0.55;
+    }
+
+    .exam-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-finish {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 24px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-finish:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
+    /* Sidebar OMR Navigator */
+    .omr-sidebar {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      max-height: 680px;
+    }
+
+    .omr-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .omr-legend {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .omr-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+    }
+
+    .omr-grid::-webkit-scrollbar { width: 5px; }
+    .omr-grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+
+    .omr-node {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s;
+      position: relative;
+    }
+
+    .omr-node:hover {
+      border-color: #fff;
+      color: #fff;
+    }
+
+    .omr-node.current {
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+      color: #fff;
+    }
+
+    .omr-node.omr-correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .omr-node.omr-wrong {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--danger);
+      color: #fda4af;
+    }
+
+    .omr-node.flagged::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    /* ==================== 3. RESULT ANALYTICS SCREEN ==================== */
+    .result-container {
+      display: none;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 34px;
+      animation: slideUp 0.6s ease;
+    }
+
+    .result-hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .score-ring-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 22px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .score-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 10;
+    }
+
+    .score-ring-progress {
+      fill: none;
+      stroke: url(#scoreGrad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 534;
+      stroke-dashoffset: 534;
+      transition: stroke-dashoffset 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .score-center-text {
+      text-align: center;
+      z-index: 1;
+    }
+
+    .score-big {
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .metric-lbl {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .review-feed {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-feed::-webkit-scrollbar { width: 6px; }
+    .review-feed::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 10px; }
+
+    .rev-card {
+      background: rgba(4, 6, 17, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .rev-card.correct { border-left: 4px solid var(--success); }
+    .rev-card.wrong { border-left: 4px solid var(--danger); }
+    .rev-card.skipped { border-left: 4px solid var(--warning); }
+
+    .rev-q {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .rev-meta {
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 17, 0.85);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      border-radius: 24px;
+      padding: 32px;
+      max-width: 440px;
+      width: 92%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 860px) {
+      .exam-workspace {
+        grid-template-columns: 1fr;
+      }
+      .omr-sidebar {
+        max-height: 260px;
+      }
+      .omr-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-title { font-size: 28px; }
+      .exam-specs { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .exam-main-card { padding: 20px 18px; }
+      .omr-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <div class="aurora-layer"></div>
+
+  <div class="app-shell">
+
+    <!-- 1. START SCREEN -->
+    <div id="user-info-view" class="glass-panel welcome-card">
+      <div class="pill-badge">
+        <i class="fa-solid fa-sparkles"></i> DU B-UNIT ADMISSION PREP
+      </div>
+      <h1 class="hero-title">42th Model Test</h1>
+      <p class="hero-desc">Bangla, English and Gk </p>
+
+      <div class="exam-specs">
+        <div class="spec-box">
+          <i class="fa-solid fa-layer-group"></i>
+          <div class="spec-val">300 question</div>
+          <div class="spec-lbl">Total marks 300</div>
+        </div>
+        <div class="spec-box">
+          <i class="fa-solid fa-stopwatch"></i>
+          <div class="spec-val">100 minitue</div>
+          <div class="spec-lbl">Live countdown</div>
+        </div>
+        <div class="spec-box">
+          <i class="fa-solid fa-scale-balanced"></i>
+          <div class="spec-val">-0.25</div>
+          <div class="spec-lbl">Negative Marking</div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <i class="fa-solid fa-id-card"></i>
+        <input type="text" id="user-name" class="modern-input" placeholder="Write your full name here..." autocomplete="off">
+      </div>
+
+      <button class="btn-primary-gradient" onclick="startQuiz()">
+       Start the exam <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <!-- 2. EXAM HALL WORKSPACE -->
+    <div id="quiz-view" class="exam-workspace">
+      
+      <!-- Left: Question Area -->
+      <div class="glass-panel exam-main-card">
+        <div>
+          <div class="exam-header">
+            <div class="user-chip">
+              <i class="fa-solid fa-user-graduate" style="color: var(--cyan);"></i>
+              <span id="display-name">Student</span>
+            </div>
+
+            <div class="timer-badge" id="timer-box">
+              <i class="fa-regular fa-clock"></i>
+              <span id="timer-display">100:00</span>
+            </div>
+          </div>
+
+          <!-- Subject Quick Jump Tabs -->
+          <div class="subject-tabs">
+            <button class="sub-tab active" id="tab-bn" onclick="jumpToSection(0)">Bangla(1-50)</button>
+            <button class="sub-tab" id="tab-en" onclick="jumpToSection(25)">English (51-100)</button>
+            <button class="sub-tab" id="tab-gk" onclick="jumpToSection(50)">GK (101-300)</button>
+          </div>
+
+          <div class="q-meta-row">
+            <span class="q-number-tag" id="progress-text">Question 1 / 300</span>
+            <button class="flag-btn" id="flag-btn" onclick="toggleFlag()">
+              <i class="fa-solid fa-bookmark"></i> Mark it
+            </button>
+          </div>
+
+          <div class="question-text" id="question-title">লোড হচ্ছে...</div>
+          <div class="options-list" id="options-grid"></div>
+        </div>
+
+        <div class="exam-footer">
+          <div style="display: flex; gap: 8px;">
+            <button class="ctrl-btn" id="prev-btn" onclick="navigateQuestion(-1)">
+              <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="ctrl-btn" id="next-btn" onclick="navigateQuestion(1)">
+              Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button class="ctrl-btn btn-finish" onclick="openSubmitModal()">
+              <i class="fa-solid fa-paper-plane"></i> Submit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live OMR Sheet Navigator -->
+      <div class="glass-panel omr-sidebar">
+        <div class="omr-title">
+          <span><i class="fa-solid fa-table-cells" style="color: var(--primary-light); margin-right: 6px;"></i> Question Navigator</span>
+          <span id="answered-counter" style="font-size: 12px; color: var(--cyan);">0/300</span>
+        </div>
+
+        <div class="omr-legend">
+          <span><i class="legend-dot" style="background: var(--success);"></i>Right</span>
+          <span><i class="legend-dot" style="background: var(--danger);"></i>Wrong</span>
+          <span><i class="legend-dot" style="background: var(--warning);"></i>Marked</span>
+          <span><i class="legend-dot" style="background: rgba(255,255,255,0.2);"></i>Left</span>
+        </div>
+
+        <div class="omr-grid" id="omr-grid"></div>
+      </div>
+
+    </div>
+
+    <!-- 3. RESULT ANALYTICS VIEW -->
+    <div id="result-view" class="glass-panel result-container">
+      <div class="result-hero">
+        <div class="pill-badge" id="performance-badge">
+          <i class="fa-solid fa-award"></i> Results analysis done
+        </div>
+        <h2 style="font-size: 30px; font-weight: 800;" id="result-student-title">Congratulations pakhi!</h2>
+        <p style="color: var(--text-muted); font-size: 14px;">Results are saved in the data base</p>
+
+        <div class="score-ring-wrap">
+          <svg class="score-ring-svg" width="190" height="190">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#06b6d4"/>
+                <stop offset="50%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <circle class="score-ring-bg" cx="95" cy="95" r="85"></circle>
+            <circle class="score-ring-progress" id="score-ring-circle" cx="95" cy="95" r="85"></circle>
+          </svg>
+          <div class="score-center-text">
+            <div class="score-big" id="final-score">0.00</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Total number /300</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--success);" id="correct-count">0</div>
+          <div class="metric-lbl">Right(+1.00)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--danger);" id="wrong-count">0</div>
+          <div class="metric-lbl">  Wrong (-0.25)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--warning);" id="skipped-count">0</div>
+          <div class="metric-lbl">Skip (0)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--cyan);" id="accuracy-rate">0%</div>
+          <div class="metric-lbl">Right answer avg</div>
+        </div>
+      </div>
+
+      <div class="review-header">
+        <h3 style="font-size: 18px; font-weight: 700;">(Answer Sheet)</h3>
+        <div class="filter-pills">
+          <button class="filter-btn active" onclick="filterReview('all', this)">All</button>
+          <button class="filter-btn" onclick="filterReview('wrong', this)">Wrong answer</button>
+          <button class="filter-btn" onclick="filterReview('skipped', this)">Skipped</button>
+        </div>
+      </div>
+
+      <div class="review-feed" id="review-list"></div>
+    </div>
+
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="submit-modal">
+    <div class="modal-box">
+      <i class="fa-solid fa-circle-question" style="font-size: 46px; color: var(--cyan); margin-bottom: 14px;"></i>
+      <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 8px;">Do you want to submit it?</h3>
+      <p id="modal-summary-text" style="color: var(--text-muted); font-size: 15px; line-height: 1.6;"></p>
+      <div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px;">
+        <button class="ctrl-btn" onclick="closeSubmitModal()">Back previous</button>
+        <button class="ctrl-btn btn-finish" onclick="finalizeExam()">Final Submission</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== PARTICLE GRAPHICS ENGINE ====================
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.45;
+        this.speedY = (Math.random() - 0.5) * 0.45;
+        this.color = Math.random() > 0.5 ? 'rgba(99, 102, 241, 0.45)' : 'rgba(6, 182, 212, 0.45)';
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 65; i++) particles.push(new Particle());
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+        for (let j = i; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 110) {
+            ctx.strokeStyle = `rgba(129, 140, 248, ${0.12 - dist / 950})`;
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ==================== FIREBASE & EXAM DATA ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCTgSqtcDRtvfbIECDFEv_2jAEgModArXc",
+      authDomain: "gk-exam-2.firebaseapp.com",
+      projectId: "gk-exam-2",
+      storageBucket: "gk-exam-2.firebasestorage.app",
+      messagingSenderId: "52008698353",
+      appId: "1:52008698353:web:08a24e1451711ab72f0450",
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const questionsDatabase = [
+  // বাংলা
+  { question: "01. বাংলায় 'এ'-এর সংবৃত উচ্চারণ দেখা যায় কোন শব্দে?", options: ["খেলা", "দেখ", "এক", "কে"], correct: 2 },
+  { question: "02. শব্দের মধ্যে 'ফ'-ফলা যুক্ত হলে সাধারণত কী হয়?", options: ["সবসময় 'ফ' স্পষ্ট উচ্চারিত হয়", "সংশ্লিষ্ট বর্ণের দ্বিত্ব উচ্চারণ ঘটে", "'ফ' ধ্বনি 'ব' হয়ে যায়", "উচ্চারণ সম্পূর্ণ লুপ্ত হয়"], correct: 1 },
+  { question: "03. 'জ্ঞ' যুক্তবর্ণটির সাধারণ উচ্চারণ বাংলায় কী হয়?", options: ["জ্‌ঞ", "ঙ্‌গ", "গ্‌গোঁ / গ্যাঁ", "ঞ্‌চ"], correct: 2 },
+  { question: "04. শব্দের আদিতে 'য-ফলা' যুক্ত হলে সাধারণত কী ঘটে?", options: ["'র' ধ্বনি যুক্ত হয়", "স্বরবর্ণের উচ্চারণ সংবৃত বা পরিবর্তিত হয়", "'হ' ধ্বনি যুক্ত হয়", "সবসময় 'য' আলাদাভাবে উচ্চারিত হয়"], correct: 1 },
+  { question: "05. 'স্বপ্ন' শব্দটির সঠিক ধ্বনিগত উচ্চারণ কোনটি?", options: ["স্বপ্নো", "শাপ্‌নো", "স্বপ্‌নো", "শপ্‌নো"], correct: 3 },
+
+  { question: "06. 'অবসান' শব্দে 'অব' উপসর্গটি কোন অর্থে ব্যবহৃত হয়েছে?", options: ["বিপরীত", "সমাপ্তি বা নিচে/পর্যায়", "বৃদ্ধি", "নিকৃষ্টতা"], correct: 1 },
+  { question: "07. 'উপগ্রহ' শব্দে 'উপ' উপসর্গটি কী অর্থ প্রকাশ করে?", options: ["পূর্ণ", "অতিশয়", "ক্ষুদ্র বা অনুবর্তী", "বিপরীত"], correct: 2 },
+  { question: "08. 'নাছোড়' শব্দে 'না' কোন শ্রেণীর উপসর্গ?", options: ["আরবি উপসর্গ", "তৎসম উপসর্গ", "ইংরেজি উপসর্গ", "খাঁটি বাংলা উপসর্গ"], correct: 3 },
+  { question: "09. 'গরহাজির' শব্দে 'গর' কোন ভাষার উপসর্গ?", options: ["সংস্কৃত", "ফারসি", "আরবি", "বাংলা"], correct: 1 },
+  { question: "10. 'অভিযান' শব্দে 'অভি' উপসর্গটি কী অর্থে ব্যবহৃত হয়েছে?", options: ["হ্রাস", "অনুপস্থিতি", "সম্মুখ বা বিশেষ উদ্দেশ্য", "বিপরীত"], correct: 2 },
+
+  { question: "11. 'ঝমঝম করে বৃষ্টি নামল'—এখানে 'ঝমঝম' কোন ধরনের দ্বিরুক্তি?", options: ["ক্রিয়া দ্বিরুক্তি", "সর্বনাম দ্বিরুক্তি", "পদাত্মক দ্বিরুক্তি", "ধ্বন্যাত্মক দ্বিরুক্তি"], correct: 3 },
+  { question: "12. 'শহরে শহরে মিছিল বের হলো'—এখানে 'শহরে শহরে' দ্বিরুক্তিতে কী বোঝায়?", options: ["সামান্যতা", "বহুবচন বা সর্বত্র", "অতীত কাল", "অস্পষ্টতা"], correct: 1 },
+  { question: "13. 'কাঁচা কাঁচা আম'—এখানে দ্বিরুক্তিটি কী অর্থ প্রকাশ করে?", options: ["স্বল্পতা", "অসমাপ্তি", "আধিক্য বা তীব্রতা", "প্রশ্নবোধকতা"], correct: 2 },
+  { question: "14. 'কে কে এসেছে?'—এখানে সর্বনামের দ্বিরুক্তিতে কী বোঝানো হয়েছে?", options: ["কাল নির্দেশ", "নিষেধাজ্ঞা", "একবচন", "একাধিক ব্যক্তি বা বহুবচন"], correct: 3 },
+  { question: "15. 'টক টক স্বাদ'—এখানে 'টক টক' দ্বিরুক্তিতে কী প্রকাশ পায়?", options: ["স্থান নির্দেশ", "স্বাদের মাত্রা বা অনুভূতি", "যোজক সম্পর্ক", "সময় নির্দেশ"], correct: 1 },
+
+  { question: "16. 'ত্রিকাল' কোন সমাসের উদাহরণ?", options: ["দ্বন্দ্ব সমাস", "তৎপুরুষ সমাস", "দ্বিগু সমাস", "বহুব্রীহি সমাস"], correct: 2 },
+  { question: "17. 'পঙ্কজ' কোন সমাসের অন্তর্গত?", options: ["কর্মধারয়", "দ্বন্দ্ব", "দ্বিগু", "উপপদ তৎপুরুষ"], correct: 3 },
+  { question: "18. 'হাতাহাতি' কোন সমাসের উদাহরণ?", options: ["দ্বন্দ্ব সমাস", "কর্মধারয় সমাস", "ব্যতিহার বহুব্রীহি", "তৎপুরুষ সমাস"], correct: 2 },
+  { question: "19. 'কাজলকালো' কোন সমাসের উদাহরণ?", options: ["রূপক কর্মধারয়", "দ্বিগু সমাস", "উপমিত কর্মধারয়", "উপমান কর্মধারয়"], correct: 3 },
+  { question: "20. 'শশব্যস্ত' কোন সমাসের উদাহরণ?", options: ["উপমান কর্মধারয়", "রূপক কর্মধারয়", "তৎপুরুষ সমাস", "উপমিত কর্মধারয়"], correct: 3 },
+
+  { question: "21. 'জল', 'ফুল', 'নদী'—এগুলো কোন ধরনের শব্দ?", options: ["সাধিত শব্দ", "রূঢ় শব্দ", "মৌলিক শব্দ", "যৌগিক শব্দ"], correct: 2 },
+  { question: "22. 'প্রবীণ' শব্দটি কোন শ্রেণীর শব্দ?", options: ["যৌগিক শব্দ", "দেশি শব্দ", "বিদেশি শব্দ", "রূঢ় বা রূঢ়ি শব্দ"], correct: 3 },
+  { question: "23. 'চাঁদ' কোন ধরনের শব্দ?", options: ["তৎসম শব্দ", "তদ্ভব শব্দ", "দেশি শব্দ", "আরবি শব্দ"], correct: 1 },
+  { question: "24. 'ঢেঁকি', 'খুন্তি', 'চাঁচা'—এগুলো কোন শ্রেণীর শব্দ?", options: ["তৎসম শব্দ", "ফারসি শব্দ", "দেশি শব্দ", "ইংরেজি শব্দ"], correct: 2 },
+  { question: "25. 'হাসপাতাল', 'ডাক্তার', 'স্কুল'—কোন ভাষার শব্দ?", options: ["আরবি", "ফারসি", "পর্তুগিজ", "ইংরেজি"], correct: 3 },
+
+  { question: "26. 'নদী তীর দিয়ে নৌকা চলছে'—বাক্যে 'দিয়ে' কোন শব্দশ্রেণীর অন্তর্গত?", options: ["যোজক", "অনুসর্গ", "আবেগ", "বিশেষণ"], correct: 1 },
+  { question: "27. 'যদিও', 'তথাপি', 'অথচ'—এগুলো কোন ব্যাকরণিক শব্দশ্রেণী?", options: ["সর্বনাম", "অনুসর্গ", "আবেগ", "যোজক"], correct: 3 },
+  { question: "28. 'উফ! কী গরম পড়েছে!'—এখানে 'উফ' কী?", options: ["ক্রিয়া বিশেষণ", "বিশেষ্য", "আবেগ শব্দ", "সর্বনাম"], correct: 2 },
+  { question: "29. 'সে খুব ভালো গান গায়'—বাক্যে 'খুব' কোন শ্রেণীর শব্দ?", options: ["সর্বনাম", "যোজক", "অনুসর্গ", "বিশেষণের বিশেষণ / মাত্রাবাচক বিশেষণীয় ভাব"], correct: 3 },
+  { question: "30. 'যা কিছু সুন্দর, তাই মনোহর'—এখানে 'যা' কোন শ্রেণীর সর্বনাম?", options: ["আত্মবাচক সর্বনাম", "সাপেক্ষ সর্বনাম", "প্রশ্নবাচক সর্বনাম", "ব্যক্তিবাচক সর্বনাম"], correct: 1 },
+
+  { question: "31. নিচের কোন বানানটি শুদ্ধ?", options: ["মুর্হুত", "মুহুর্ত", "মুহূর্ত", "মুর্হূত"], correct: 2 },
+  { question: "32. শুদ্ধ বানান কোনটি?", options: ["সান্তনা", "শান্ত্বনা", "সান্ত্বনাা", "সান্ত্বনা"], correct: 3 },
+  { question: "33. নিচের কোন বানানটি নির্ভুল?", options: ["গৃহিনী", "গৃহিণী", "গৃহীনি", "গৃহীণী"], correct: 1 },
+  { question: "34. সঠিক বানানটি চিহ্নিত করো:", options: ["ত্রিভূজ", "ত্রীভুজ", "ত্রিভুজ", "ত্রীভূজ"], correct: 2 },
+  { question: "35. শুদ্ধ বানান কোনটি?", options: ["পুরষ্কার", "পুরস্কার্", "পূরস্কার", "পুরস্কার"], correct: 3 },
+
+  { question: "36. বাংলা অভিধান অনুযায়ী নিচের শব্দগুলোর সঠিক ক্রম কোনটি?", options: ["কাজ, কাচ, কাক, কান", "কাক, কাচ, কাজ, কান", "কান, কাক, কাচ, কাজ", "কাচ, কাক, কান, কাজ"], correct: 1 },
+  { question: "37. অভিধানে 'জ্ঞ' যুক্তবর্ণটির অবস্থান কোথায়?", options: ["'গ' বর্ণের পর", "'ঞ' বর্ণের পর", "'ক' বর্ণের পর", "'জ' বর্ণের পর"], correct: 3 },
+  { question: "38. 'প্রকৃতি', 'প্রথম', 'প্রমাণ'—অভিধানে এদের সঠিক ক্রম কোনটি?", options: ["প্রথম, প্রকৃতি, প্রমাণ", "প্রমাণ, প্রকৃতি, প্রথম", "প্রকৃতি, প্রথম, প্রমাণ", "প্রকৃতি, প্রমাণ, প্রথম"], correct: 2 },
+  { question: "39. স্বরবর্ণের ক্রম অনুযায়ী অভিধানে কোন শব্দটি আগে আসবে?", options: ["ঊর্ণা", "ঋতু", "ঐক্য", "ঈদ"], correct: 3 },
+  { question: "40. 'মমতা', 'ময়ূর', 'মহা'—অভিধান অনুযায়ী এদের ক্রম কী হবে?", options: ["মহা, মমতা, ময়ূর", "ময়ূর, মমতা, মহা", "মমতা, মহা, ময়ূর", "মমতা, ময়ূর, মহা"], correct: 3 },
+
+  { question: "41. 'Circular' শব্দের সঠিক পারিভাষিক অর্থ কী?", options: ["প্রজ্ঞাপন", "পরিপত্র", "চুক্তিপত্র", "প্রতিবেদন"], correct: 1 },
+  { question: "42. 'Veto' এর পারিভাষিক অর্থ কী?", options: ["অনুমোদন", "সংশোধনী", "প্রস্তাব", "ভেটো / নিষেধাজ্ঞা বা অনানুমোদন ক্ষমতা"], correct: 3 },
+  { question: "43. 'Appendix' শব্দের পারিভাষিক অর্থ কী?", options: ["সূচিপত্র", "ভূমিকা", "পরিশিষ্ট", "গ্রন্থপঞ্জি"], correct: 2 },
+  { question: "44. 'Syndicate' এর পারিভাষিক অর্থ কী?", options: ["ক্যাবিনেট", "ট্রাস্টি বোর্ড", "অডিট কমিটি", "সিন্ডিকেট / পরিচালনা পর্ষদ"], correct: 3 },
+  { question: "45. 'Diploma' শব্দের পারিভাষিক অর্থ কী?", options: ["ডিগ্রি", "পাঠ্যবই", "ডিপ্লোমা / সনদপত্র", "বৃত্তি"], correct: 2 },
+
+  { question: "46. 'যা সহজে ভেদ করা যায় না'—এক কথায় কী হবে?", options: ["দুর্লভ", "অভেদ্য", "দুর্গম", "দুরূহ"], correct: 1 },
+  { question: "47. 'যা বলা হয়েছে'—এক কথায় কী হবে?", options: ["কথিত", "শ্রুত", "লিখিত", "উক্ত"], correct: 3 },
+  { question: "48. 'যার কোনো উপায় নেই'—এক কথায় কী হবে?", options: ["অসহায়", "নির্বোধ", "নিরুপায়", "নিঃস্ব"], correct: 2 },
+  { question: "49. 'যে নারী বীর সন্তান প্রসব করে'—এক কথায় কী হবে?", options: ["বীরাঙ্গনা", "বীরমাতা", "জননী", "বীরপ্রসূ"], correct: 3 },
+  { question: "50. 'যা দমন করা কঠিন'—এক কথায় কী হবে?", options: ["দুর্জয়", "দুরন্ত", "দুর্নিবার", "দুর্দমনীয়"], correct: 3 },
+
+  // English
+  { question: "51. Synonym of 'Adversity' is:", options: ["Prosperity", "Hardship", "Fortune", "Comfort"], correct: 1 },
+  { question: "52. Closest in meaning to 'Cogent' is:", options: ["Weak and unclear", "Hesitant", "Doubtful", "Convincing and logical"], correct: 3 },
+  { question: "53. Synonym of 'Frugal' is:", options: ["Extravagant", "Wasteful", "Economical", "Generous"], correct: 2 },
+  { question: "54. Closest meaning of 'Obsolete' is:", options: ["Modern", "Outdated / No longer in use", "Novel", "Current"], correct: 1 },
+  { question: "55. Synonym of 'Zealous' is:", options: ["Apathetic", "Indifferent", "Reluctant", "Enthusiastic / Passionate"], correct: 3 },
+  { question: "56. Closest in meaning to 'Deter' is:", options: ["Encourage", "Assist", "Discourage / Prevent", "Provoke"], correct: 2 },
+  { question: "57. Synonym of 'Plausible' is:", options: ["Implausible", "Absurd", "Impossible", "Seemingly reasonable / Believable"], correct: 3 },
+  { question: "58. Closest meaning of 'Reticent' is:", options: ["Talkative", "Reserved / Quiet", "Outspoken", "Loud"], correct: 1 },
+
+  { question: "59. Choose the correctly spelled word:", options: ["Questionaire", "Questinnaire", "Questionnire", "Questionnaire"], correct: 3 },
+  { question: "60. Correct spelling is:", options: ["Connoisseur", "Connoisseur", "Connoiseur", "Connoissur"], correct: 0 },
+  { question: "61. Which word is spelled correctly?", options: ["Embarrasment", "Embarassment", "Embarrassment", "Embarrassement"], correct: 2 },
+  { question: "62. Choose the right spelling:", options: ["Pharoah", "Pharao", "Pharroah", "Pharaoh"], correct: 3 },
+  { question: "63. Correct spelling is:", options: ["Liason", "Liaison", "Liaision", "Liasion"], correct: 1 },
+  { question: "64. Choose the correctly spelled word:", options: ["Millenium", "Milennium", "Millennium", "Millennuim"], correct: 2 },
+  { question: "65. Which word is spelled correctly?", options: ["Privilage", "Priviledge", "Privelege", "Privilege"], correct: 3 },
+
+  { question: "66. He is capable ___ doing the job.", options: ["to", "of", "for", "with"], correct: 1 },
+  { question: "67. She is married ___ a doctor.", options: ["with", "by", "to", "for"], correct: 2 },
+  { question: "68. We must comply ___ the regulations.", options: ["to", "on", "for", "with"], correct: 3 },
+  { question: "69. He has a penchant ___ classical literature.", options: ["to", "for", "in", "at"], correct: 1 },
+  { question: "70. The patient died ___ cancer.", options: ["from", "by", "of", "with"], correct: 2 },
+  { question: "71. He is famous ___ his generosity.", options: ["of", "to", "with", "for"], correct: 3 },
+  { question: "72. She has no taste ___ modern art.", options: ["of", "for", "in", "at"], correct: 1 },
+  { question: "73. You must guard ___ carelessness.", options: ["to", "on", "against", "with"], correct: 2 },
+
+  { question: "74. He works ___ enough to pass with distinction.", options: ["hardly", "hardness", "harden", "hard"], correct: 3 },
+  { question: "75. She ___ arrives late for meetings.", options: ["rare", "rarely", "rarity", "rarefy"], correct: 1 },
+  { question: "76. They acted ___ during the crisis.", options: ["wise", "wisdom", "wisely", "wiser"], correct: 2 },
+
+  { question: "77. I will call you ___ I reach Dhaka.", options: ["unless", "although", "whereas", "as soon as"], correct: 3 },
+  { question: "78. He is poor ___ honest.", options: ["so", "yet", "because", "unless"], correct: 1 },
+  { question: "79. Hardly had we started ___ it began to rain.", options: ["than", "then", "when", "before"], correct: 2 },
+
+  { question: "80. By next year, she ___ her graduation.", options: ["completes", "is completing", "completed", "will have completed"], correct: 3 },
+  { question: "81. They ___ in this city since 2018.", options: ["are living", "have been living", "live", "were living"], correct: 1 },
+  { question: "82. Water ___ at 100 degrees Celsius.", options: ["boiled", "is boiling", "boils", "has boiled"], correct: 2 },
+
+  { question: "83. It is high time we ___ corruption.", options: ["stop", "will stop", "are stopping", "stopped"], correct: 3 },
+  { question: "84. Neither of the answers ___ correct.", options: ["are", "is", "were", "have"], correct: 1 },
+  { question: "85. Bread and butter ___ my favorite breakfast.", options: ["are", "were", "is", "have"], correct: 2 },
+
+  { question: "86. If I had more time, I ___ another language.", options: ["will learn", "would have learned", "learn", "would learn"], correct: 3 },
+  { question: "87. If they had left earlier, they ___ the flight.", options: ["will catch", "would have caught", "would catch", "caught"], correct: 1 },
+  { question: "88. Unless you hurry, you ___ the bus.", options: ["would miss", "would have missed", "will miss", "missed"], correct: 2 },
+
+  { question: "89. Choose the correct sentence:", options: ["Each of the players have received a medal.", "Each of the player has received a medal.", "Each of the player have received a medal.", "Each of the players has received a medal."], correct: 3 },
+  { question: "90. Identify the grammatically correct sentence:", options: ["The sceneries of Sylhet are enchanting.", "The scenery of Sylhet is enchanting.", "The scenery of Sylhet are enchanting.", "A scenery of Sylhet is enchanting."], correct: 1 },
+  { question: "91. Choose the correct sentence:", options: ["He is one of the best teacher in the college.", "He is one of the best teachers in the colleges.", "He is one of the best teachers in the college.", "He is one of the best teacher in the colleges."], correct: 2 },
+
+  { question: "92. He talks as though he ___ everything.", options: ["knows", "has known", "will know", "knew"], correct: 3 },
+  { question: "93. Lest you ___ the opportunity, act now.", options: ["will lose", "should lose", "lost", "lose"], correct: 1 },
+  { question: "94. Had I known about the meeting, ___", options: ["I will attend it", "I would attend it", "I would have attended it", "I attend it"], correct: 2 },
+
+  { question: "95. \"The stars danced playfully in the moonlit sky.\" Which figure of speech is used?", options: ["Simile", "Metaphor", "Hyperbole", "Personification"], correct: 3 },
+  { question: "96. \"All the world’s a stage.\" Which figure of speech is this?", options: ["Simile", "Metaphor", "Alliteration", "Oxymoron"], correct: 1 },
+
+  { question: "97. 'Spill the beans' means:", options: ["Waste food", "Clean the kitchen", "Reveal a secret unintentionally", "Make a mess"], correct: 2 },
+  { question: "98. 'Under the weather' means:", options: ["Standing in the rain", "Checking the forecast", "Very angry", "Feeling slightly unwell or low"], correct: 3 },
+
+  { question: "99. (Verb) Which of the following is a ditransitive verb?", options: ["Sleep", "Give", "Walk", "Cry"], correct: 1 },
+  { question: "100. (Antonym) Antonym of 'Sparse' is:", options: ["Scarce", "Thin", "Dense / Abundant", "Scattered"], correct: 2 },
+{question:"101. ২০২৬ সালে চিকিৎসাবিজ্ঞানে নোবেল পুরস্কার কোন প্রযুক্তির আবিষ্কারের জন্য দেওয়া হয়?",options:["CRISPR","Optogenetics","Nanotechnology","Gene Cloning"],correct:1},
+{question:"102. Optogenetics প্রযুক্তিতে কোনটি ব্যবহার করে স্নায়ুকোষের কার্যক্রম নিয়ন্ত্রণ করা হয়?",options:["শব্দ ও তাপ","আলো ও জিনগত উপাদান","চৌম্বক ও বিদ্যুৎ","রাসায়নিক ও চাপ"],correct:1},
+{question:"103. ২০২৬ সালে চিকিৎসাবিজ্ঞানে নোবেলজয়ী দলের সদস্য কয়জন?",options:["২ জন","৩ জন","৪ জন","৫ জন"],correct:1},
+{question:"104. ২০২৬ সালে পদার্থবিজ্ঞানে নোবেল পুরস্কার লাভ করেন কে?",options:["Francis Halzen","Peter Higgs","John Clauser","Geoffrey Hinton"],correct:0},
+{question:"105. Francis Halzen কোন গবেষণার জন্য নোবেল পুরস্কার পান?",options:["ব্ল্যাক হোল","উচ্চশক্তির নিউট্রিনো","কোয়ান্টাম কম্পিউটিং","গ্র্যাভিটেশনাল ওয়েভ"],correct:1},
+{question:"106. IceCube Neutrino Observatory কোথায় অবস্থিত?",options:["উত্তর মেরু","দক্ষিণ মেরু","সাহারা মরুভূমি","হিমালয়"],correct:1},
+{question:"107. ২০২৬ সালে রসায়নে নোবেল পুরস্কার পান কারা?",options:["Henri B. Kagan ও Kenso Soai","Omar Yaghi ও Richard Robson","John Clarke ও Michel Devoret","Karl Deisseroth ও Georg Nagel"],correct:0},
+{question:"108. ২০২৬ সালে রসায়নে নোবেল পুরস্কারের বিষয় কোনটি?",options:["ধাতব জৈব কাঠামো","অসমমিত জৈব সংশ্লেষণে অটোক্যাটালাইসিস","গ্রাফিন আবিষ্কার","কৃত্রিম সালোকসংশ্লেষণ"],correct:1},
+{question:"109. ২০২৬ সালে সাহিত্যে নোবেল পুরস্কার লাভ করেন কে?",options:["Anne Carson","Han Kang","Salman Rushdie","Margaret Atwood"],correct:0},
+{question:"110. Anne Carson কোন দেশের সাহিত্যিক?",options:["যুক্তরাষ্ট্র","কানাডা","অস্ট্রেলিয়া","যুক্তরাজ্য"],correct:1},
+{question:"111. ২০২৬ সালে শান্তিতে নোবেল পুরস্কার লাভ করেন কে?",options:["Malala Yousafzai","Navi Pillay","Maria Ressa","Greta Thunberg"],correct:1},
+{question:"112. Navi Pillay মূলত কোন পেশার সঙ্গে যুক্ত?",options:["বিজ্ঞানী","আইনজ্ঞ ও বিচারক","অর্থনীতিবিদ","সাংবাদিক"],correct:1},
+{question:"113. ২০২৬ সালে অর্থনীতিতে নোবেল পুরস্কার লাভ করেন কারা?",options:["Robert E. Hall ও Michael Woodford","Paul Krugman ও Joseph Stiglitz","Daron Acemoglu ও Simon Johnson","Joel Mokyr ও Philippe Aghion"],correct:0},
+{question:"114. ২০২৬ সালের অর্থনীতিতে নোবেল পুরস্কারের গবেষণার বিষয় কী?",options:["আন্তর্জাতিক বাণিজ্য","সামষ্টিক অর্থনীতির স্থিতিশীলতার ক্ষুদ্র অর্থনৈতিক ভিত্তি","দারিদ্র্য বিমোচন","বৈদেশিক মুদ্রার বিনিময় হার"],correct:1},
+{question:"115. ২০২৬ সালের নোবেল পুরস্কার ঘোষণার পর পুরস্কার প্রদান অনুষ্ঠান নির্ধারিত ছিল কবে?",options:["১ ডিসেম্বর","১০ ডিসেম্বর","১৬ ডিসেম্বর","২৪ অক্টোবর"],correct:1},
+{question:"116. ২০২৬ সালের ICC পুরুষদের T20 বিশ্বকাপের চ্যাম্পিয়ন কোন দেশ?",options:["নিউজিল্যান্ড","ভারত","অস্ট্রেলিয়া","ইংল্যান্ড"],correct:1},
+{question:"117. ২০২৬ সালের T20 বিশ্বকাপের ফাইনালে ভারত কাকে পরাজিত করে?",options:["ইংল্যান্ড","দক্ষিণ আফ্রিকা","নিউজিল্যান্ড","পাকিস্তান"],correct:2},
+{question:"118. ২০২৬ সালের T20 বিশ্বকাপের ফাইনালে ভারত কত রানে জয়ী হয়?",options:["৭৬ রান","৮৬ রান","৯৬ রান","১০৬ রান"],correct:2},
+{question:"119. ২০২৬ সালের T20 বিশ্বকাপের ফাইনাল অনুষ্ঠিত হয় কোথায়?",options:["মুম্বাই","আহমেদাবাদ","কলকাতা","চেন্নাই"],correct:1},
+{question:"120. ২০২৬ সালের T20 বিশ্বকাপ জয়ের মাধ্যমে ভারত পুরুষদের T20 বিশ্বকাপ কতবার জয়ী হয়?",options:["২ বার","৩ বার","৪ বার","৫ বার"],correct:1},
+{question:"121. ২০২৬ সালের T20 বিশ্বকাপের আয়োজক দেশ কোন দুটি?",options:["ভারত ও বাংলাদেশ","ভারত ও শ্রীলঙ্কা","পাকিস্তান ও সংযুক্ত আরব আমিরাত","অস্ট্রেলিয়া ও নিউজিল্যান্ড"],correct:1},
+{question:"122. ২০২৬ সালের FIFA বিশ্বকাপের বিশেষত্ব কী?",options:["প্রথম ৩২ দলের বিশ্বকাপ","প্রথম ৪০ দলের বিশ্বকাপ","প্রথম ৪৮ দলের বিশ্বকাপ","প্রথম ৬৪ দলের বিশ্বকাপ"],correct:2},
+{question:"123. ২০২৬ সালের FIFA বিশ্বকাপের আয়োজক দেশ কয়টি?",options:["২টি","৩টি","৪টি","৫টি"],correct:1},
+{question:"124. ২০২৬ FIFA বিশ্বকাপের আয়োজক দেশ কোনগুলো?",options:["যুক্তরাষ্ট্র, কানাডা ও মেক্সিকো","ব্রাজিল, আর্জেন্টিনা ও চিলি","স্পেন, পর্তুগাল ও মরক্কো","জার্মানি, ফ্রান্স ও ইতালি"],correct:0},
+{question:"125. ২০২৬ সালের FIFA বিশ্বকাপে মোট কয়টি ম্যাচ অনুষ্ঠিত হওয়ার ফরম্যাট নির্ধারিত ছিল?",options:["৬৪টি","৮০টি","৯৬টি","১০৪টি"],correct:3},
+{question:"126. ২০২৬ সালের শীতকালীন অলিম্পিকের আয়োজক দেশ কোনটি?",options:["সুইজারল্যান্ড","ইতালি","ফ্রান্স","নরওয়ে"],correct:1},
+{question:"127. Milano Cortina 2026 কোন প্রতিযোগিতার নাম?",options:["গ্রীষ্মকালীন অলিম্পিক","শীতকালীন অলিম্পিক","শীতকালীন প্যারালিম্পিক","কমনওয়েলথ গেমস"],correct:1},
+{question:"128. ২০২৬ সালের শীতকালীন অলিম্পিকের প্রধান ভেন্যু কোন দুটি শহরকে কেন্দ্র করে ছিল?",options:["রোম ও নেপলস","মিলান ও কর্টিনা","ভেনিস ও ফ্লোরেন্স","তুরিন ও জেনোয়া"],correct:1},
+{question:"129. ২০২৬ সালের কমনওয়েলথ গেমসের আয়োজক শহর কোনটি?",options:["বার্মিংহাম","গ্লাসগো","লন্ডন","ম্যানচেস্টার"],correct:1},
+{question:"130. ২০২৬ সালের কমনওয়েলথ গেমস কোন দেশে অনুষ্ঠিত হয়?",options:["ইংল্যান্ড","স্কটল্যান্ড","অস্ট্রেলিয়া","কানাডা"],correct:1},
+{question:"131. ২০২৬ সালের এশিয়ান গেমসের আয়োজক শহর কোনটি?",options:["টোকিও","আইচি-নাগোয়া","ওসাকা","সিউল"],correct:1},
+{question:"132. ২০২৬ সালের এশিয়ান গেমসে বাংলাদেশের হয়ে ব্রোঞ্জ পদক অর্জন করেন কে?",options:["সাবিনা খাতুন","জিন্নাত আক্তার","মারজিয়া আক্তার","রোমানা আক্তার"],correct:1},
+{question:"133. জাতিসংঘ ২০২৬ সালকে কোন আন্তর্জাতিক বর্ষ হিসেবে ঘোষণা করেছে?",options:["আন্তর্জাতিক নারী কৃষক বর্ষ","আন্তর্জাতিক নারী উদ্যোক্তা বর্ষ","আন্তর্জাতিক শিশু বর্ষ","আন্তর্জাতিক বিজ্ঞান বর্ষ"],correct:0},
+{question:"134. ২০২৬ সালকে International Year of Rangelands and Pastoralists ঘোষণা করার উদ্দেশ্য কী?",options:["সমুদ্র সংরক্ষণ","তৃণভূমি ও পশুপালন ব্যবস্থার গুরুত্ব তুলে ধরা","নগরায়ণ বৃদ্ধি","শিল্পায়ন বৃদ্ধি"],correct:1},
+{question:"135. ২০২৬ সালকে International Year of Volunteers for Sustainable Development ঘোষণা করে কোন সংস্থা?",options:["WTO","জাতিসংঘ","IMF","NATO"],correct:1},
+{question:"136. International Year of the Woman Farmer 2026-এর মূল লক্ষ্য কোনটি?",options:["কৃষিতে নারীর অবদান ও সমান সুযোগ বৃদ্ধি","কৃষিতে যন্ত্রের ব্যবহার বন্ধ করা","কৃষিজমি শিল্পে রূপান্তর","কৃষিপণ্য আমদানি বৃদ্ধি"],correct:0},
+{question:"137. ২০২৬ সালের আন্তর্জাতিক নারী কৃষক বর্ষের সঙ্গে জাতিসংঘের কোন বিশেষায়িত সংস্থা বিশেষভাবে যুক্ত?",options:["FAO","ICAO","IMO","ILO"],correct:0},
+{question:"138. FAO-এর পূর্ণরূপ কী?",options:["Food and Agriculture Organization","Federal Agricultural Office","Food Administration Organization","Federation of Asian Organizations"],correct:0},
+{question:"139. ২০২৬ সালে জাতিসংঘ সাধারণ পরিষদের কততম অধিবেশন অনুষ্ঠিত হয়?",options:["৭৯তম","৮০তম","৮১তম","৮২তম"],correct:2},
+{question:"140. জাতিসংঘ সাধারণ পরিষদের ৮১তম অধিবেশন শুরু হয় কবে?",options:["৮ সেপ্টেম্বর ২০২৬","২১ সেপ্টেম্বর ২০২৬","২৪ অক্টোবর ২০২৬","১০ ডিসেম্বর ২০২৬"],correct:0},
+{question:"141. ২০২৬ সালে বিশ্ব অর্থনৈতিক ফোরামের বার্ষিক সভা কোথায় অনুষ্ঠিত হয়?",options:["জেনেভা","দাভোস","প্যারিস","নিউইয়র্ক"],correct:1},
+{question:"142. বিশ্ব অর্থনৈতিক ফোরামের সদর দপ্তর কোথায়?",options:["জেনেভা","লন্ডন","রোম","ভিয়েনা"],correct:0},
+{question:"143. ২০২৬ সালে AI for Good Global Summit কোন শহরে অনুষ্ঠিত হয়?",options:["লন্ডন","জেনেভা","টোকিও","নিউইয়র্ক"],correct:1},
+{question:"144. AI for Good Global Summit-এর সঙ্গে কোন আন্তর্জাতিক সংস্থা যুক্ত?",options:["ITU","IMF","WTO","OPEC"],correct:0},
+{question:"145. ITU-এর সদর দপ্তর কোথায়?",options:["জেনেভা","প্যারিস","ওয়াশিংটন ডিসি","নিউইয়র্ক"],correct:0},
+{question:"146. ২০২৬ সালে জাতিসংঘের বিশ্ব পরিবেশ দিবসের আয়োজক দেশ কোনটি?",options:["ব্রাজিল","আজারবাইজান","ভারত","জার্মানি"],correct:1},
+{question:"147. ২০২৬ সালের বিশ্ব পরিবেশ দিবসের মূল আলোচ্য বিষয় কী ছিল?",options:["জলবায়ু পরিবর্তন","মহাকাশ গবেষণা","পারমাণবিক শক্তি","কৃত্রিম বুদ্ধিমত্তা"],correct:0},
+{question:"148. ২০২৬ সালের COP31 জলবায়ু সম্মেলন কোথায় অনুষ্ঠিত হয়?",options:["দুবাই","আনতালিয়া","বাকু","বেলেম"],correct:1},
+{question:"149. COP31-এর আয়োজক দেশ কোনটি?",options:["ব্রাজিল","তুরস্ক","সংযুক্ত আরব আমিরাত","আজারবাইজান"],correct:1},
+{question:"150. COP31-এর আয়োজনে তুরস্কের সঙ্গে কোন দেশ যৌথভাবে দায়িত্ব পালন করে?",options:["অস্ট্রেলিয়া","কানাডা","জাপান","জার্মানি"],correct:0},
+{question:"151. COP31 অনুষ্ঠিত হয় কোন আন্তর্জাতিক কাঠামোর অধীনে?",options:["UNFCCC","WTO","WHO","IMF"],correct:0},
+{question:"152. UNFCCC-এর পূর্ণরূপ কী?",options:["United Nations Framework Convention on Climate Change","United Nations Federation for Climate Control","Universal Network for Climate Change","United Nations Forum for Carbon Control"],correct:0},
+{question:"153. ২০২৬ সালের COP31-এর আলোচনা কোন প্রধান ইস্যুতে অচলাবস্থায় পড়ে?",options:["মহাসাগরের সীমানা","জীবাশ্ম জ্বালানি","মহাকাশ গবেষণা","আন্তর্জাতিক বাণিজ্য"],correct:1},
+{question:"154. COP31-এর সমাপ্তিতে কোনটি ঘটেছিল?",options:["নতুন জলবায়ু চুক্তি সর্বসম্মতভাবে গৃহীত হয়","কোনো সামগ্রিক চূড়ান্ত জলবায়ু চুক্তি গৃহীত হয়নি","প্যারিস চুক্তি বাতিল হয়","UNFCCC বিলুপ্ত হয়"],correct:1},
+{question:"155. জলবায়ু পরিবর্তন মোকাবিলায় ১.৫°C তাপমাত্রা সীমার কথা কোন চুক্তির সঙ্গে বিশেষভাবে সম্পর্কিত?",options:["কিয়োটো প্রটোকল","প্যারিস চুক্তি","ভার্সাই চুক্তি","মন্ট্রিল প্রটোকল"],correct:1},
+{question:"156. ওজোন স্তর রক্ষার জন্য আন্তর্জাতিকভাবে পরিচিত চুক্তি কোনটি?",options:["প্যারিস চুক্তি","মন্ট্রিল প্রটোকল","কিয়োটো প্রটোকল","রামসার কনভেনশন"],correct:1},
+{question:"157. ২০২৬ সালের COP31-এর ভেন্যু কোন দেশের ভূমধ্যসাগরীয় উপকূলীয় শহর?",options:["গ্রিস","তুরস্ক","ইতালি","স্পেন"],correct:1},
+{question:"158. ২০২৬ সালে ESA-এর Gaia Data Release 4 প্রকাশিত হয় কবে?",options:["২ ডিসেম্বর","১০ ডিসেম্বর","২১ নভেম্বর","৩০ অক্টোবর"],correct:0},
+{question:"159. Gaia মহাকাশ মিশনের প্রধান কাজ কী?",options:["মঙ্গল গ্রহে প্রাণ অনুসন্ধান","নক্ষত্রের অবস্থান ও গতির নির্ভুল মানচিত্র তৈরি","সূর্যের তাপমাত্রা নিয়ন্ত্রণ","চাঁদের মাটি সংগ্রহ"],correct:1},
+{question:"160. ২০২৬ সালের বিশ্ব পরিবেশ দিবসের আয়োজক দেশ আজারবাইজানের রাজধানী কোনটি?",options:["তিবিলিসি","বাকু","তেহরান","আঙ্কারা"],correct:1},
+{question:"161. ২০২৬ সালে বাংলাদেশ ICT and Innovation Awards-এ মোট কতটি উদ্ভাবন স্বীকৃতি পায়?",options:["৩৪টি","৪৪টি","৫৪টি","৬৪টি"],correct:1},
+{question:"162. ২০২৬ সালের Bangladesh ICT and Innovation Awards-এ মোট কতটি প্রকল্প জমা পড়ে?",options:["২৫৫টি","৩০৫টি","৩৫৫টি","৪০৫টি"],correct:2},
+{question:"163. ২০২৬ সালের ICT and Innovation Awards-এ কয়টি প্রকল্প চ্যাম্পিয়ন পুরস্কার লাভ করে?",options:["৭টি","৯টি","১০টি","১২টি"],correct:1},
+{question:"164. ২০২৬ সালের Bangladesh ICT and Innovation Awards কোন বিশ্ববিদ্যালয়ের ক্যাম্পাসে অনুষ্ঠিত হয়?",options:["ঢাকা বিশ্ববিদ্যালয়","BRAC University","BUET","North South University"],correct:1},
+{question:"165. Sync V-1 নামের উদ্ভাবনটি কী ধরনের প্রযুক্তিপণ্য?",options:["স্মার্ট ঘড়ি","ব্রেইল প্রিন্টার","ড্রোন","রোবটিক হাত"],correct:1},
+{question:"166. Sync V-1 ব্রেইল প্রিন্টার তৈরির ঘোষিত আনুমানিক খরচ কত?",options:["৮ হাজার টাকা","২৮ হাজার টাকা","৭০ হাজার টাকা","১ লাখ টাকা"],correct:1},
+{question:"167. ২০২৬ সালের Bangladesh ICT and Innovation Awards-এর আয়োজক প্রতিষ্ঠান কোনটি?",options:["Bangladesh ICT and Innovation Network","Bangladesh Bank","BTRC","BASIS"],correct:0},
+{question:"168. বাংলাদেশের ২০২৬–২৭ অর্থবছরের পরিবেশ ও জলবায়ু পরিকল্পনায় কত কোটি গাছ লাগানোর লক্ষ্য নেওয়া হয়?",options:["১০ কোটি","১৫ কোটি","২৫ কোটি","৫০ কোটি"],correct:2},
+{question:"169. বাংলাদেশের ২০২৬ সালের পরিবেশ পরিকল্পনায় কোন বিষয়টি বিশেষ গুরুত্ব পায়?",options:["ম্যানগ্রোভ বন সম্প্রসারণ","বনভূমি শিল্পায়ন","কয়লা ব্যবহার বৃদ্ধি","নদী ভরাট"],correct:0},
+{question:"170. ২০২৬ সালের পরিবেশ পরিকল্পনায় কোন কৃষিব্যবস্থার ওপর গুরুত্ব দেওয়া হয়?",options:["জলবায়ু-সহনশীল কৃষি","শুধু রাসায়নিকনির্ভর কৃষি","বন উজাড় করে কৃষি","একক ফসলনির্ভর কৃষি"],correct:0},
+{question:"171. ২০২৬ সালে বাংলাদেশে International Year of the Woman Farmer-এর জাতীয় কার্যক্রম উদ্বোধন হয় কোন প্রতিষ্ঠানে?",options:["BARC","BUET","BTRC","BSEC"],correct:0},
+{question:"172. BARC-এর পূর্ণরূপ কী?",options:["Bangladesh Agricultural Research Council","Bangladesh Agricultural Regulation Committee","Bangladesh Agro Research Corporation","Bangladesh Agriculture Resource Centre"],correct:0},
+{question:"173. ২০২৬ সালের আন্তর্জাতিক নারী কৃষক বর্ষের বাংলাদেশের কার্যক্রমে কোন আন্তর্জাতিক সংস্থা অংশ নেয়?",options:["FAO","FIFA","WTO","NATO"],correct:0},
+{question:"174. ২০২৬ সালের এশিয়ান গেমসে জিন্নাত আক্তার কোন খেলায় পদক পান?",options:["কারাতে","উশু","তায়কোয়ান্দো","জুডো"],correct:1},
+{question:"175. বাংলাদেশের নারী উশু খেলোয়াড় জিন্নাত আক্তার কোন ওজন শ্রেণিতে ব্রোঞ্জ পদক নিশ্চিত করেন?",options:["৪৮ কেজি","৫২ কেজি","৫৬ কেজি","৬০ কেজি"],correct:1},
+{question:"176. ২০২৬ সালে NASA-এর Nancy Grace Roman Space Telescope উৎক্ষেপণ করা হয় কবে?",options:["৩০ আগস্ট","১০ সেপ্টেম্বর","১৫ জুলাই","২১ অক্টোবর"],correct:0},
+{question:"177. Nancy Grace Roman Space Telescope-এর প্রধান উদ্দেশ্য কী?",options:["সমুদ্রের গভীরতা পরিমাপ","ডার্ক ম্যাটার, ডার্ক এনার্জি ও বহির্গ্রহ নিয়ে গবেষণা","পৃথিবীর ভূমিকম্প পর্যবেক্ষণ","মঙ্গল গ্রহে মানুষ পাঠানো"],correct:1},
+{question:"178. Nancy Grace Roman Space Telescope কোন সংস্থার মিশন?",options:["ESA","NASA","ISRO","JAXA"],correct:1},
+{question:"179. Roman Space Telescope উৎক্ষেপণে কোন রকেট ব্যবহার করা হয়?",options:["Falcon 9","Falcon Heavy","Ariane 6","Saturn V"],correct:1},
+{question:"180. ২০২৬ সালে NASA-এর Roman Space Telescope কোথা থেকে উৎক্ষেপণ করা হয়?",options:["Kennedy Space Center","Baikonur Cosmodrome","Satish Dhawan Space Centre","Guiana Space Centre"],correct:0},
+{question:"181. Gaia মহাকাশযান কোন সংস্থার তৈরি?",options:["NASA","ESA","ISRO","CNSA"],correct:1},
+{question:"182. ESA-এর পূর্ণরূপ কী?",options:["European Space Agency","Earth Science Association","European Satellite Administration","Environmental Space Agency"],correct:0},
+{question:"183. ২০২৬ সালের Gaia Data Release 4-এ আনুমানিক কতটি মহাজাগতিক উৎসের তথ্য অন্তর্ভুক্ত হয়?",options:["27 কোটি","280 কোটি","27 হাজার কোটি","27 লাখ"],correct:1},
+{question:"184. Gaia Data Release 4-এর আনুমানিক ডেটার পরিমাণ কত?",options:["50 TB","1০০ TB","4০০ TB","1০০০ TB"],correct:2},
+{question:"185. ২০২৬ সালে আলোচনায় থাকা BepiColombo মহাকাশ মিশনের লক্ষ্য কোন গ্রহ?",options:["শুক্র","বুধ","মঙ্গল","বৃহস্পতি"],correct:1},
+{question:"186. BepiColombo মিশনে কোন দুটি মহাকাশ সংস্থা যুক্ত?",options:["NASA ও ESA","ESA ও JAXA","NASA ও ISRO","CNSA ও ISRO"],correct:1},
+{question:"187. IceCube Neutrino Observatory কোন ধরনের কণা শনাক্ত করতে ব্যবহৃত হয়?",options:["ইলেকট্রন","নিউট্রিনো","প্রোটন","নিউট্রন"],correct:1},
+{question:"188. ২০২৬ সালে আন্তর্জাতিক বিচার আদালত (ICJ) কোন দেশের বিরুদ্ধে রোহিঙ্গা গণহত্যা মামলায় রায় দেয়?",options:["বাংলাদেশ","মিয়ানমার","থাইল্যান্ড","মালয়েশিয়া"],correct:1},
+{question:"189. রোহিঙ্গা গণহত্যা মামলাটি ICJ-তে কোন দেশ দায়ের করেছিল?",options:["বাংলাদেশ","গাম্বিয়া","মালদ্বীপ","ইন্দোনেশিয়া"],correct:1},
+{question:"190. গাম্বিয়া বনাম মিয়ানমার মামলার রায় ঘোষিত হয় কবে?",options:["১৯ নভেম্বর ২০২৬","২১ সেপ্টেম্বর ২০২৬","১০ ডিসেম্বর ২০২৬","২৬ মার্চ ২০২৬"],correct:0},
+{question:"191. ICJ-এর পূর্ণরূপ কী?",options:["International Criminal Justice","International Court of Justice","International Council of Jurists","International Committee of Justice"],correct:1},
+{question:"192. ICJ কোথায় অবস্থিত?",options:["নিউইয়র্ক","হেগ","জেনেভা","প্যারিস"],correct:1},
+{question:"193. ICJ-এর ২০২৬ সালের রোহিঙ্গা মামলাটি কোন আন্তর্জাতিক কনভেনশনের সঙ্গে সম্পর্কিত?",options:["Genocide Convention","Geneva Convention on Refugees","Paris Convention","Vienna Convention"],correct:0},
+{question:"194. ২০২৬ সালে বাংলাদেশের LDC থেকে উত্তরণের নির্ধারিত তারিখ কত সালে পিছিয়ে দেওয়া হয়?",options:["২০২৭","২০২৮","২০২৯","২০৩০"],correct:2},
+{question:"195. বাংলাদেশের LDC উত্তরণের নতুন নির্ধারিত তারিখ কোনটি?",options:["২৪ নভেম্বর ২০২৭","২৪ নভেম্বর ২০২৮","২৪ নভেম্বর ২০২৯","১৬ ডিসেম্বর ২০২৯"],correct:2},
+{question:"196. LDC-এর পূর্ণরূপ কী?",options:["Least Developed Countries","Limited Development Countries","Low Domestic Countries","Least Developing Communities"],correct:0},
+{question:"197. LDC তালিকা পর্যালোচনা ও উত্তরণের সুপারিশের দায়িত্বে জাতিসংঘের কোন সংস্থা কাজ করে?",options:["Committee for Development Policy (CDP)","World Trade Organization","International Labour Organization","International Monetary Fund"],correct:0},
+{question:"198. ২০২৬ সালের AI for Good Global Summit-এর মূল উদ্দেশ্য কী?",options:["সামরিক প্রযুক্তির উন্নয়ন","মানবকল্যাণ ও টেকসই উন্নয়নে AI-এর ব্যবহার","মহাকাশে পর্যটন","আন্তর্জাতিক মুদ্রাব্যবস্থা নিয়ন্ত্রণ"],correct:1},
+{question:"199. ২০২৬ সালে জাতিসংঘের বিশ্ব বিজ্ঞান দিবস পালিত হয় কবে?",options:["৫ জুন","১০ নভেম্বর","২১ মার্চ","৮ সেপ্টেম্বর"],correct:1},
+{question:"200. ২০২৬ সালে বিশ্ব মহাসাগর দিবস পালিত হয় কবে?",options:["৫ জুন","৮ জুন","১১ জুলাই","১৬ সেপ্টেম্বর"],correct:1},
+{question:"201. জাতিসংঘ প্রতিষ্ঠিত হয় কবে?",options:["২৪ অক্টোবর ১৯৪৫","২৬ জুন ১৯৪৫","১০ ডিসেম্বর ১৯৪৮","১ জানুয়ারি ১৯৪৬"],correct:0},
+{question:"202. UNESCO-এর সদর দপ্তর কোথায়?",options:["জেনেভা","প্যারিস","নিউইয়র্ক","রোম"],correct:1},
+{question:"203. WHO-এর সদর দপ্তর কোথায়?",options:["ভিয়েনা","জেনেভা","লন্ডন","ওয়াশিংটন ডিসি"],correct:1},
+{question:"204. IMF প্রতিষ্ঠার সঙ্গে কোন সম্মেলন জড়িত?",options:["ভার্সাই সম্মেলন","ব্রেটন উডস সম্মেলন","ইয়াল্টা সম্মেলন","প্যারিস সম্মেলন"],correct:1},
+{question:"205. বিশ্বব্যাংকের সদর দপ্তর কোথায়?",options:["নিউইয়র্ক","ওয়াশিংটন ডিসি","জেনেভা","লন্ডন"],correct:1},
+{question:"206. OIC প্রতিষ্ঠিত হয় কত সালে?",options:["১৯৬৫","১৯৬৯","১৯৭১","১৯৭৫"],correct:1},
+{question:"207. সার্কের সদর দপ্তর কোথায়?",options:["ঢাকা","কাঠমান্ডু","নয়াদিল্লি","কলম্বো"],correct:1},
+{question:"208. WTO কার্যক্রম শুরু করে কবে?",options:["১ জানুয়ারি ১৯৯৫","১ জানুয়ারি ১৯৯০","২৪ অক্টোবর ১৯৪৫","১ জুলাই ১৯৯৪"],correct:0},
+{question:"209. UNICEF প্রতিষ্ঠিত হয় কত সালে?",options:["১৯৪৫","১৯৪৬","১৯৪৮","১৯৫০"],correct:1},
+{question:"210. আন্তর্জাতিক বিচার আদালত (ICJ) কোথায় অবস্থিত?",options:["নিউইয়র্ক","হেগ","জেনেভা","প্যারিস"],correct:1},
+{question:"211. আধুনিক অলিম্পিক গেমস প্রথম কোথায় অনুষ্ঠিত হয়?",options:["রোম","এথেন্স","প্যারিস","লন্ডন"],correct:1},
+{question:"212. প্রথম আধুনিক অলিম্পিক অনুষ্ঠিত হয় কত সালে?",options:["১৮৯২","১৮৯৬","১৯০০","১৯০৪"],correct:1},
+{question:"213. FIFA প্রতিষ্ঠিত হয় কত সালে?",options:["১৯০০","১৯০৪","১৯১০","১৯২০"],correct:1},
+{question:"214. প্রথম FIFA বিশ্বকাপ অনুষ্ঠিত হয় কোন দেশে?",options:["ব্রাজিল","ইতালি","উরুগুয়ে","ফ্রান্স"],correct:2},
+{question:"215. প্রথম FIFA বিশ্বকাপ অনুষ্ঠিত হয় কত সালে?",options:["১৯২৮","১৯৩০","১৯৩৪","১৯৩৮"],correct:1},
+{question:"216. প্রথম ক্রিকেট বিশ্বকাপ অনুষ্ঠিত হয় কত সালে?",options:["১৯৭১","১৯৭৫","১৯৭৯","১৯৮৩"],correct:1},
+{question:"217. বাংলাদেশের জাতীয় খেলা কোনটি?",options:["ক্রিকেট","ফুটবল","কাবাডি","হকি"],correct:2},
+{question:"218. অলিম্পিকের প্রতীকে কয়টি বলয় রয়েছে?",options:["৪টি","৫টি","৬টি","৭টি"],correct:1},
+{question:"219. বাংলাদেশের মুক্তিযুদ্ধ শুরু হয় কবে?",options:["৭ মার্চ ১৯৭১","২৫ মার্চ ১৯৭১","২৬ মার্চ ১৯৭১","১০ এপ্রিল ১৯৭১"],correct:2},
+{question:"220. বাংলাদেশের স্বাধীনতার ঘোষণাপত্র গৃহীত হয় কবে?",options:["২৬ মার্চ ১৯৭১","১০ এপ্রিল ১৯৭১","১৭ এপ্রিল ১৯৭১","১৬ ডিসেম্বর ১৯৭১"],correct:1},
+{question:"221. মুজিবনগর সরকার শপথ গ্রহণ করে কবে?",options:["১০ এপ্রিল ১৯৭১","১৪ এপ্রিল ১৯৭১","১৭ এপ্রিল ১৯৭১","২৬ এপ্রিল ১৯৭১"],correct:2},
+{question:"222. মুজিবনগর সরকারের অস্থায়ী রাষ্ট্রপতি কে ছিলেন?",options:["বঙ্গবন্ধু শেখ মুজিবুর রহমান","সৈয়দ নজরুল ইসলাম","তাজউদ্দীন আহমদ","ক্যাপ্টেন এম. মনসুর আলী"],correct:1},
+{question:"223. মুজিবনগর সরকারের প্রধানমন্ত্রী কে ছিলেন?",options:["সৈয়দ নজরুল ইসলাম","তাজউদ্দীন আহমদ","খন্দকার মোশতাক আহমদ","এ এইচ এম কামারুজ্জামান"],correct:1},
+{question:"224. মুক্তিযুদ্ধের সময় বাংলাদেশকে কয়টি সেক্টরে ভাগ করা হয়েছিল?",options:["৯টি","১০টি","১১টি","১২টি"],correct:2},
+{question:"225. মুক্তিযুদ্ধের সর্বাধিনায়ক কে ছিলেন?",options:["মেজর জিয়াউর রহমান","জেনারেল এম. এ. জি. ওসমানী","খালেদ মোশাররফ","কে. এম. শফিউল্লাহ"],correct:1},
+{question:"226. শহীদ বুদ্ধিজীবী দিবস কবে পালিত হয়?",options:["১০ ডিসেম্বর","১৪ ডিসেম্বর","১৬ ডিসেম্বর","২১ ডিসেম্বর"],correct:1},
+{question:"227. বাংলাদেশের বিজয় দিবস কবে?",options:["২৬ মার্চ","৭ মার্চ","১৪ ডিসেম্বর","১৬ ডিসেম্বর"],correct:3},
+{question:"228. মুজিবনগর সরকারের শপথ গ্রহণ অনুষ্ঠান কোথায় অনুষ্ঠিত হয়েছিল?",options:["ঢাকা","বৈদ্যনাথতলা, মেহেরপুর","চট্টগ্রাম","কুষ্টিয়া শহর"],correct:1},
+{question:"229. বাংলাদেশের সংবিধান কার্যকর হয় কবে?",options:["৪ নভেম্বর ১৯৭২","১৬ ডিসেম্বর ১৯৭২","২৬ মার্চ ১৯৭৩","১০ জানুয়ারি ১৯৭২"],correct:1},
+{question:"230. বাংলাদেশের সংবিধান প্রণয়ন কমিটির সভাপতি কে ছিলেন?",options:["বঙ্গবন্ধু শেখ মুজিবুর রহমান","ড. কামাল হোসেন","সৈয়দ নজরুল ইসলাম","তাজউদ্দীন আহমদ"],correct:1},
+{question:"231. বাংলাদেশের সংবিধানের মূলনীতি কয়টি?",options:["৩টি","৪টি","৫টি","৬টি"],correct:1},
+{question:"232. বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে রাষ্ট্রভাষা বাংলার কথা বলা হয়েছে?",options:["২","৩","৪","৫"],correct:1},
+{question:"233. বাংলাদেশের সংবিধান গণপরিষদে গৃহীত হয় কবে?",options:["২৬ মার্চ ১৯৭২","৪ নভেম্বর ১৯৭২","১৬ ডিসেম্বর ১৯৭২","১০ জানুয়ারি ১৯৭৩"],correct:1},
+{question:"234. ভার্সাই চুক্তি স্বাক্ষরিত হয় কত সালে?",options:["১৯১৭","১৯১৯","১৯২১","১৯২৫"],correct:1},
+{question:"235. NATO প্রতিষ্ঠিত হয় কত সালে?",options:["১৯৪৫","১৯৪৭","১৯৪৯","১৯৫৫"],correct:2},
+{question:"236. প্যারিস জলবায়ু চুক্তি গৃহীত হয় কত সালে?",options:["২০১২","২০১৫","২০১৬","২০২০"],correct:1},
+{question:"237. ক্যাম্প ডেভিড চুক্তি কোন দুটি দেশের মধ্যে স্বাক্ষরিত হয়?",options:["ভারত ও পাকিস্তান","মিশর ও ইসরায়েল","ইরান ও ইরাক","যুক্তরাষ্ট্র ও রাশিয়া"],correct:1},
+{question:"238. টরডেসিলাস চুক্তি কোন দুটি দেশের মধ্যে স্বাক্ষরিত হয়?",options:["স্পেন ও পর্তুগাল","ফ্রান্স ও জার্মানি","ইংল্যান্ড ও ফ্রান্স","ইতালি ও অস্ট্রিয়া"],correct:0},
+{question:"239. 'The Republic' গ্রন্থের রচয়িতা কে?",options:["অ্যারিস্টটল","প্লেটো","সক্রেটিস","হোমার"],correct:1},
+{question:"240. 'Das Kapital' গ্রন্থের রচয়িতা কে?",options:["কার্ল মার্কস","অ্যাডাম স্মিথ","লেনিন","রুশো"],correct:0},
+{question:"241. 'The Wealth of Nations' গ্রন্থের লেখক কে?",options:["জন মেনার্ড কেইনস","অ্যাডাম স্মিথ","কার্ল মার্কস","ডেভিড রিকার্ডো"],correct:1},
+{question:"242. 'On the Origin of Species' গ্রন্থের লেখক কে?",options:["আইজ্যাক নিউটন","চার্লস ডারউইন","গ্রেগর মেন্ডেল","আলবার্ট আইনস্টাইন"],correct:1},
+{question:"243. 'The Social Contract' গ্রন্থের লেখক কে?",options:["রুশো","প্লেটো","হেগেল","ভলতেয়ার"],correct:0},
+{question:"244. 'Man is born free, and everywhere he is in chains' — উক্তিটি কার?",options:["রুশো","ভলতেয়ার","প্লেটো","হেগেল"],correct:0},
+{question:"245. 'Knowledge is power' — উক্তিটি কার সঙ্গে সম্পর্কিত?",options:["ফ্রান্সিস বেকন","সক্রেটিস","অ্যারিস্টটল","প্লেটো"],correct:0},
+{question:"246. 'I think, therefore I am' — উক্তিটি কার?",options:["রেনে দেকার্ত","জন লক","রুশো","কার্ল মার্কস"],correct:0},
+{question:"247. 'Government of the people, by the people, for the people' — উক্তিটি কার?",options:["জর্জ ওয়াশিংটন","আব্রাহাম লিংকন","উইনস্টন চার্চিল","থমাস জেফারসন"],correct:1},
+{question:"248. কম্পিউটারের জনক বলা হয় কাকে?",options:["অ্যালান টুরিং","চার্লস ব্যাবেজ","বিল গেটস","জন ভন নিউম্যান"],correct:1},
+{question:"249. World Wide Web (WWW)-এর উদ্ভাবক কে?",options:["বিল গেটস","স্টিভ জবস","টিম বার্নার্স-লি","মার্ক জাকারবার্গ"],correct:2},
+{question:"250. CPU-এর পূর্ণরূপ কী?",options:["Central Processing Unit","Computer Processing Utility","Central Program Unit","Control Processing Unit"],correct:0},
+{question:"251. GDP-এর পূর্ণরূপ কী?",options:["Gross Domestic Product","General Domestic Production","Global Development Product","Gross Development Process"],correct:0},
+{question:"252. মুদ্রাস্ফীতি বলতে কী বোঝায়?",options:["পণ্যের দাম ক্রমাগত কমা","সাধারণ মূল্যস্তর ক্রমাগত বৃদ্ধি পাওয়া","বেকারত্ব কমে যাওয়া","উৎপাদন বৃদ্ধি পাওয়া"],correct:1},
+{question:"253. এল নিনো কোন মহাসাগরের পানির তাপমাত্রা বৃদ্ধির সঙ্গে সম্পর্কিত?",options:["আটলান্টিক","ভারত মহাসাগর","প্রশান্ত মহাসাগর","উত্তর মহাসাগর"],correct:2},
+{question:"254. ওজোন স্তর বায়ুমণ্ডলের কোন স্তরে অবস্থিত?",options:["ট্রপোস্ফিয়ার","স্ট্রাটোস্ফিয়ার","মেসোস্ফিয়ার","থার্মোস্ফিয়ার"],correct:1},
+{question:"255. গ্রিনহাউস গ্যাসের একটি উদাহরণ কোনটি?",options:["অক্সিজেন","নাইট্রোজেন","কার্বন ডাই-অক্সাইড","হিলিয়াম"],correct:2},
+{question:"256. বাংলার প্রাচীনতম জনপদগুলোর মধ্যে অন্যতম কোনটি?",options:["পুণ্ড্র","সমতট","হরিকেল","বঙ্গ"],correct:0},
+{question:"257. পুণ্ড্রনগরের প্রত্নতাত্ত্বিক নিদর্শন বর্তমানে কোথায় অবস্থিত?",options:["ময়নামতি","মহাস্থানগড়","পাহাড়পুর","উয়ারী-বটেশ্বর"],correct:1},
+{question:"258. মেসোপটেমীয় সভ্যতা কোন দুটি নদীর মধ্যবর্তী অঞ্চলে গড়ে উঠেছিল?",options:["নীল ও কঙ্গো","টাইগ্রিস ও ইউফ্রেটিস","সিন্ধু ও গঙ্গা","হোয়াংহো ও ইয়াংসিকিয়াং"],correct:1},
+{question:"259. পদ্মা নদীর উৎপত্তি কোন নদী থেকে?",options:["ব্রহ্মপুত্র","গঙ্গা","যমুনা","মেঘনা"],correct:1},
+{question:"260. যমুনা কোন নদীর প্রধান প্রবাহের বাংলাদেশ অংশের নাম?",options:["গঙ্গা","ব্রহ্মপুত্র","তিস্তা","কর্ণফুলী"],correct:1},
+{question:"261. বাংলাদেশের জাতীয় সংসদ ভবনের স্থপতি কে?",options:["মাজহারুল ইসলাম","লুই আই কান","এফ. আর. খান","হামিদুর রহমান"],correct:1},
+{question:"262. ঢাকা বিশ্ববিদ্যালয় প্রতিষ্ঠিত হয় কত সালে?",options:["১৯০৫","১৯১১","১৯২১","১৯৪৭"],correct:2},
+{question:"263. বিশ্বের প্রথম কৃত্রিম উপগ্রহের নাম কী?",options:["অ্যাপোলো-১১","স্পুটনিক-১","ভস্টক-১","এক্সপ্লোরার-১"],correct:1},
+{question:"264. বাংলাদেশের প্রথম কৃত্রিম উপগ্রহের নাম কী?",options:["বঙ্গবন্ধু-১","বাংলাদেশ-১","অপরাজেয়-১","স্যাটেলাইট-১"],correct:0},
+{question:"265. জাপানের মুদ্রার নাম কী?",options:["ইউয়ান","ইয়েন","ওন","রিঙ্গিত"],correct:1},
+{question:"266. ধারাটি পূরণ করো: ২, ৬, ১২, ২০, ৩০, ?",options:["৩৬","৪০","৪২","৪৪"],correct:2},
+{question:"267. ভাষা আন্দোলনের চূড়ান্ত পর্যায়ে ১৪৪ ধারা ভঙ্গ করে মিছিল বের করা হয় কবে?",options:["২০ ফেব্রুয়ারি ১৯৫২","২১ ফেব্রুয়ারি ১৯৫২","২২ ফেব্রুয়ারি ১৯৫২","২৩ ফেব্রুয়ারি ১৯৫২"],correct:1},
+{question:"268. আন্তর্জাতিক মাতৃভাষা দিবস হিসেবে ২১ ফেব্রুয়ারির স্বীকৃতি দেয় কোন সংস্থা?",options:["UNICEF","UNESCO","WHO","UNDP"],correct:1},
+{question:"269. বাংলাদেশে জাতীয় জরুরি সেবা নম্বর কত?",options:["৯৯৯","১০৯","৩৩৩","১০৯৮"],correct:0},
+{question:"270. বাংলাদেশের কেন্দ্রীয় ব্যাংকের নাম কী?",options:["সোনালী ব্যাংক","বাংলাদেশ ব্যাংক","জনতা ব্যাংক","অগ্রণী ব্যাংক"],correct:1},
+  { question: "271. ২০২৭ সালের নারী ফুটবল বিশ্বকাপ কোথায় অনুষ্ঠিত হবে?", options: ["স্পেন", "ব্রাজিল", "রাশিয়া", "ইতালি"], correct: 1 },
+  { question: "272. ক্রিকেট পিচের প্রন্থ-", options: ["১২ ফুট", "১০ ফুট", "১৫ ফুট", "২০ ফুট"], correct: 1 },
+  { question: "273. ২০৩২ সালে অলিম্পিক গেমস কোন দেশের অনুষ্ঠিত হবে?", options: ["অস্ট্রেলিয়া", "ফ্রান্স", "ইতালি", "জার্মানি"], correct: 0 },
+  { question: "274. অনুমতি ছাড়া কোনো কম্পিউটার সিস্টেমে গোপন প্রবেশকে সাইবার নিরাপত্তায় কী নামে অভিহিত করা হয়?", options: ["স্প্যামিং", "স্পুফিং", "প্লেজিয়ারিজম", "হ্যাকিং (Hacking) বা অননুমোদিত প্রবেশ (Unauthorized Access)   "], correct: 3 },
+  { question: "275. Bluetooth কোন স্ট্যান্ডার্ডের এর উপর ভিত্তি করে কাজ করে?", options: ["IEEE 802.11", "IEEE 802.13", "IEEE 802.13", "IEEE 802.15"], correct: 3 },
+  { question: "276. Facebook-এর প্রতিষ্ঠাতা কে?", options: ["ল্যারি পেজ", "মার্ক জাকারবার্গ", "জ্যাক ডরসি", "ইলন মাস্ক"], correct: 1 },
+  { question: "277. ই-মেইল পাঠানোর প্রোটোকল কোনটি?", options: ["IMAP", "SMTP", "POP3", "HTTP"], correct: 1 },
+  { question: "278. বাংলা বর্ণমালা কোন কোন স্ট্যান্ডার্ডের অংশ?", options: ["BCD", "ASCII", "UNICODE", "EBCDIC"], correct: 2 },
+  { question: "279. মৌলিক লজিক গেইট কোনটি?", options: ["NAND", "AND", "XOR", "কোনটি নয়"], correct: 1 },
+  { question: "280. হেক্সাডেসিমেল সংখ্যার ভিত্তি কত?", options: ["2", "8", "10", "16"], correct: 3 },
+  { question: "281. Google Meet কোন প্রতিষ্ঠানের?", options: ["Meta", "Microsoft", "Google", "Amazon"], correct: 2 },
+  { question: "282. বিশ্বের প্রথম বাণিজ্যিকভাবে তৈরি ইলেকট্রনিক কম্পিউটার হচ্ছে -", options: ["Mark 1", "Colossus", "EDSAC", "UNIVAC"], correct: 3 },
+  { question: "283. আধুনিক কম্পিউটারের জনক কে?", options: ["স্টিভ জবস", "জন ভন নিউম্যান", "হাওয়ার্ড আইকেন", "জন মাউসলি"], correct: 1 },
+  { question: "284. কোনটি Input Device?", options: ["OMR", "COM", "Plotter", "Monitor"], correct: 0 },
+  { question: "285. ROM-এর পূর্ণরূপ কোনটি?", options: ["Read Only Memory", "Random Output Memory", "Read On Memory", "Random Operating Memory"], correct: 0 },
+  { question: "286. নিচের কোনটি ক্ষতিকর কম্পিউটার ভাইরাস?", options: ["Norton", "ILOVEYOU", "Panda", "Kaspersky"], correct: 1 },
+  { question: "287. 'উইম্বলডন' নামটি কোন খেলার সাথে জড়িত?", options: ["ফুটবল খেলা", "ক্রিকেট খেলা", "টেনিস খেলা", "হকি খেলা"], correct: 2 },
+  { question: "288. SQL এর পূর্ণরূপ কী?", options: ["Sequential Query Language", "Standard Query Language", "Structured Query Language", "Static Query Language"], correct: 2 },
+  { question: "289. নিচের কোনটি AI প্রোগ্রামিং ভাষা?", options: ["Python", "Java", "LISP", "সবগুলো"], correct: 3 },
+  { question: "290. বাংলাদেশে প্রথম কম্পিউটার স্থাপনের সময়কাল কোনটি?", options: ["১৯৬৮ সালে", "১৯৭৪ সালে", "১৯৭২ সালে", "১৯৬৪ সালে"], correct: 3 },
+  { question: "291. ডেটাবেস পরিচালনার জন্য প্রধানত কোন সফটওয়্যার ব্যবহার করা হয়?", options: ["Visual Studio", "Oracle", "Slack", "Canva"], correct: 1 },
+  { question: "292. নিম্নে উল্লিখিত বিভিন্ন ধরনের মেমোরির মধ্যে কোনটি সবচেয়ে দ্রুত অ্যাক্সেস সম্ভব?", options: ["Virtual Memory", "Cache Memory", "Main Memory (RAM)", "Register"], correct: 3 },
+  { question: "293. ChatGPT কী?", options: ["সার্চ ইঞ্জিন", "AI Chatbot", "অপারেটিং সিস্টেম", "গেম"], correct: 1 },
+  { question: "294. ডিজিটাল সার্কিটে ফ্লিপ-ফ্লপ ব্যবহার করার উদ্দেশ্য কী?", options: ["ক্লক পালস জেনারেট করা", "অ্যানালগ থেকে ডিজিটাল সিগন্যাল পরিবর্তন করা", "সিগন্যাল অ্যাপ্লিফাই করা", "এক বিট ডেটা স্টোর করা"], correct: 3 },
+  { question: "295. নিচের কোনটি AI-এর ব্যবহারক্ষেত্র?", options: ["Natural Language Processing", "Speech Recognition", "Expert System", "সবগুলো"], correct: 3 },
+  { question: "296. KIMI K-1.5 কোন প্রতিষ্ঠানের?", options: ["Moonshot AI", "OpenAI", "Google", "Microsoft"], correct: 0 },
+  { question: "297. \"ওয়ার্ল্ড ওয়াইড ওয়েব (WWW)\"- এর জনক কে?", options: ["Bill Gates", "Tim Berners-Lee", "Steve Jobs", "Mark Zuckerberg"], correct: 1 },
+  { question: "298. অলিম্পিক ইতিহাসে সবচেয়ে বেশি পদক বিজয়ী ক্রীড়াবিদ কে?", options: ["উসাইন বোল্ট", "মাইকেল ফেলপস", "ল্যারিসা লাতিনিনা", "সেরেনা উইলিয়ামস"], correct: 1 },
+  { question: "299. ফিফা বিশ্বকাপ ২০২৬-এ মোট কতটি দল অংশগ্রহণ করেছে?", options: ["৩২টি", "৪০টি", "৪৮টি", "৫২টি"], correct: 2 },
+  { question: "300. 'বগি' শব্দটি কোন খেলার সাথে সম্পর্কযুক্ত?", options: ["বক্সিং", "হকি", "গলফ", "বেসবল"], correct: 2 },
+];
+
+    let userName = "";
+    let currentIndex = 0;
+    let userSelections = new Array(questionsDatabase.length).fill(null);
+    let flaggedQuestions = new Array(questionsDatabase.length).fill(false);
+    let timeLeft = 100 * 100; // 100 minutes
+    let timerInterval = null;
+    let isExamFinished = false;
+
+    const optionLetters = ["ক", "খ", "গ", "ঘ"];
+
+    document.getElementById('user-name').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startQuiz();
+      }
+    });
+
+    function startQuiz() {
+      const inputVal = document.getElementById('user-name').value.trim();
+      if (!inputVal) {
+          alert("Please write your name !");
+        return;
+      }
+      userName = inputVal;
+      document.getElementById('display-name').innerText = userName;
+      document.getElementById('user-info-view').style.display = 'none';
+      document.getElementById('quiz-view').style.display = 'grid';
+
+      buildOMRGrid();
+      loadQuestion(0);
+      startTimer();
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          finalizeExam(true);
+          return;
+        }
+        timeLeft--;
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        document.getElementById('timer-display').innerText = display;
+
+        if (timeLeft <= 300) {
+          document.getElementById('timer-box').classList.add('warning');
+        }
+      }, 1000);
+    }
+
+    function buildOMRGrid() {
+      const grid = document.getElementById('omr-grid');
+      grid.innerHTML = '';
+      questionsDatabase.forEach((_, idx) => {
+        const node = document.createElement('button');
+        node.className = 'omr-node';
+        node.id = `omr-${idx}`;
+        node.innerText = idx + 1;
+        node.onclick = () => loadQuestion(idx);
+        grid.appendChild(node);
+      });
+    }
+
+    function updateOMRState() {
+      let answeredCount = 0;
+      questionsDatabase.forEach((q, idx) => {
+        const node = document.getElementById(`omr-${idx}`);
+        if (!node) return;
+        node.className = 'omr-node';
+        if (idx === currentIndex) node.classList.add('current');
+        if (userSelections[idx] !== null) {
+          answeredCount++;
+          if (userSelections[idx] === q.correct) {
+            node.classList.add('omr-correct');
+          } else {
+            node.classList.add('omr-wrong');
+          }
+        }
+        if (flaggedQuestions[idx]) node.classList.add('flagged');
+      });
+      document.getElementById('answered-counter').innerText = `${answeredCount}/${questionsDatabase.length}`;
+    }
+
+    function updateSubjectTabs(index) {
+      document.getElementById('tab-bn').classList.toggle('active', index < 25);
+      document.getElementById('tab-en').classList.toggle('active', index >= 25 && index < 50);
+      document.getElementById('tab-gk').classList.toggle('active', index >= 50);
+    }
+
+    function jumpToSection(startIdx) {
+      loadQuestion(startIdx);
+    }
+
+    function loadQuestion(index) {
+      currentIndex = index;
+      const qData = questionsDatabase[currentIndex];
+
+      document.getElementById('progress-text').innerText = `Question ${currentIndex + 1} / ${questionsDatabase.length}`;
+      document.getElementById('question-title').innerText = qData.question;
+
+      document.getElementById('prev-btn').disabled = (currentIndex === 0);
+      document.getElementById('next-btn').disabled = (currentIndex === questionsDatabase.length - 1);
+
+      const flagBtn = document.getElementById('flag-btn');
+      if (flaggedQuestions[currentIndex]) {
+        flagBtn.classList.add('flagged');
+        flagBtn.innerHTML = `<i class="fa-solid fa-bookmark"></i> Marked`;
+      } else {
+        flagBtn.classList.remove('flagged');
+        flagBtn.innerHTML = `<i class="fa-regular fa-bookmark"></i> mark it`;
+      }
+
+      const optionsGrid = document.getElementById('options-grid');
+      optionsGrid.innerHTML = '';
+
+      const selectedOpt = userSelections[currentIndex];
+      const isAnswered = selectedOpt !== null;
+
+      qData.options.forEach((opt, optIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-card';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          btn.disabled = true;
+          if (optIdx === qData.correct) {
+            btn.classList.add('correct-ans');
+            statusIcon = '<i class="fa-solid fa-circle-check" style="font-size: 18px; color: var(--success);"></i>';
+          } else if (optIdx === selectedOpt) {
+            btn.classList.add('wrong-ans');
+            statusIcon = '<i class="fa-solid fa-circle-xmark" style="font-size: 18px; color: var(--danger);"></i>';
+          } else {
+            btn.classList.add('dimmed-opt');
+          }
+        }
+
+        btn.innerHTML = `
+          <div class="opt-card-left">
+            <span class="opt-letter">${optionLetters[optIdx]}</span>
+            <span>${opt}</span>
+          </div>
+          ${statusIcon}
+        `;
+        btn.onclick = () => selectOption(optIdx);
+        optionsGrid.appendChild(btn);
+      });
+
+      updateSubjectTabs(currentIndex);
+      updateOMRState();
+    }
+
+    function selectOption(optIdx) {
+      if (userSelections[currentIndex] !== null) return;
+      userSelections[currentIndex] = optIdx;
+      loadQuestion(currentIndex);
+    }
+
+    function toggleFlag() {
+      flaggedQuestions[currentIndex] = !flaggedQuestions[currentIndex];
+      loadQuestion(currentIndex);
+    }
+
+    function navigateQuestion(dir) {
+      const next = currentIndex + dir;
+      if (next >= 0 && next < questionsDatabase.length) {
+        loadQuestion(next);
+      }
+    }
+
+    function openSubmitModal() {
+      const answered = userSelections.filter(v => v !== null).length;
+      const remaining = questionsDatabase.length - answered;
+      document.getElementById('modal-summary-text').innerHTML = 
+        ` <strong style="color:#67e8f9">${answered}টি</strong> প্রশ্নের উত্তর দিয়েছ এবং <strong style="color:#fbbf24">${remaining}টি</strong> প্রশ্ন বাকি রেখেছ।`;
+      document.getElementById('submit-modal').classList.add('open');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submit-modal').classList.remove('open');
+    }
+
+    function finalizeExam(autoSubmitted = false) {
+      if (isExamFinished) return;
+      isExamFinished = true;
+      clearInterval(timerInterval);
+      closeSubmitModal();
+
+      document.getElementById('quiz-view').style.display = 'none';
+      document.getElementById('result-view').style.display = 'block';
+
+      let correct = 0;
+      let wrong = 0;
+      let skipped = 0;
+      let wrongQuestionsList = [];
+
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = '';
+
+      questionsDatabase.forEach((q, idx) => {
+        const selected = userSelections[idx];
+        const isAnswered = selected !== null;
+        const isCorrect = isAnswered && selected === q.correct;
+        const isWrong = isAnswered && selected !== q.correct;
+
+        let status = 'skipped';
+        if (isCorrect) {
+          correct++;
+          status = 'correct';
+        } else if (isWrong) {
+          wrong++;
+          status = 'wrong';
+          wrongQuestionsList.push({
+            questionNo: idx + 1,
+            questionText: q.question,
+            givenAnswer: q.options[selected],
+            correctAnswer: q.options[q.correct]
+          });
+        } else {
+          skipped++;
+        }
+
+        const item = document.createElement('div');
+        item.className = `rev-card ${status}`;
+        item.dataset.status = status;
+
+        const userText = isAnswered ? q.options[selected] : ' (স্কিপড)';
+        const rightText = q.options[q.correct];
+        const colorCode = isCorrect ? 'var(--success)' : (isWrong ? 'var(--danger)' : 'var(--warning)');
+
+        item.innerHTML = `
+          <div class="rev-q">${idx + 1}. ${q.question}</div>
+          <div class="rev-meta">
+            <span>your answer: <strong style="color: ${colorCode}">${userText}</strong></span>
+            ${!isCorrect ? `<span>Right answer: <strong style="color: var(--success)">${rightText}</strong></span>` : ''}
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+
+      let totalScore = (correct * 1.0) - (wrong * 0.25);
+      if (totalScore < 0) totalScore = 0;
+
+      const attempted = correct + wrong;
+      const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : 0;
+
+      document.getElementById('result-student-title').innerText = `${userName}-এর ফলাফল`;
+      document.getElementById('final-score').innerText = totalScore.toFixed(2);
+      document.getElementById('correct-count').innerText = correct;
+      document.getElementById('wrong-count').innerText = wrong;
+      document.getElementById('skipped-count').innerText = skipped;
+      document.getElementById('accuracy-rate').innerText = `${accuracy}%`;
+
+      // Animate SVG Score Ring
+      const circle = document.getElementById('score-ring-circle');
+      const circumference = 534;
+      const offset = circumference - (totalScore / 300) * circumference;
+      setTimeout(() => {
+        circle.style.strokeDashoffset = offset;
+      }, 150);
+
+      const badge = document.getElementById('performance-badge');
+      if (totalScore >= 60) {
+        badge.innerHTML = `<i class="fa-solid fa-crown"></i> অসাধারণ প্রস্তুতি! (Top Tier)`;
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      } else if (totalScore >= 40) {
+        badge.innerHTML = `<i class="fa-solid fa-medal"></i> ভালো ফলাফল (Good Job)`;
+      } else {
+        badge.innerHTML = `<i class="fa-solid fa-fire"></i> আরও অনুশীলন প্রয়োজন`;
+      }
+
+      // Save to Firestore
+      db.collection("quiz_results 42").add({
+        studentName: userName,
+        totalScore: totalScore.toFixed(2),
+        correctAnswers: correct,
+        wrongAnswers: wrong,
+        skippedQuestions: skipped,
+        accuracyPercentage: accuracy,
+        wrongQuestionsBreakdown: wrongQuestionsList,
+        submittedAt: new Date().toISOString()
+      })
+      .then(() => console.log("Result saved to Firestore successfully!"))
+      .catch((err) => console.error("Firestore Save Error: ", err));
+    }
+
+    function filterReview(type, btnEl) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+
+      document.querySelectorAll('.rev-card').forEach(card => {
+        if (type === 'all' || card.dataset.status === type) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
